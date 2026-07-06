@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الهيئة العامة لأمن الموانئ | وناسة تايم</title>
+    <!-- تضمين أيقونات Font Awesome الفاخرة والحديثة -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- تضمين مكتبة Tailwind CSS للتصميم السريع والمستجيب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandCyan: '#00f2fe',
+                        brandBlue: '#0072ff',
+                        darkNavy: '#020b14',
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght=300;400;600;700;900&display=swap');
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #020b14;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* حاوية الخلفية المتكاملة والسينمائية */
+        .cinematic-bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background-color: #020b14;
+        }
+
+        /* تأثير الخلفية المحيطية والسينمائية الداكنة باستخدام صورتك 1_2.png */
+        .cinematic-bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(2, 11, 20, 0.75) 0%, rgba(2, 11, 20, 0.95) 100%), 
+                        url('1_2.png'); /* تعيين صورتك المرفقة كخلفية رسمية للموقع */
+            background-size: cover;
+            background-position: center;
+            opacity: 0.95;
+            animation: backgroundSlowPan 40s linear infinite alternate;
+        }
+
+        /* الرادار التفاعلي وأمواج المحيط الرقمية */
+        #bgCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.45; /* دمج الرادار مع الخلفية */
+            pointer-events: none;
+        }
+
+        @keyframes backgroundSlowPan {
+            0% { background-position: center left; transform: scale(1); }
+            100% { background-position: center right; transform: scale(1.05); }
+        }
+
+        /* تصميم الألواح الزجاجية الناعمة جداً (Glassmorphism) */
+        .premium-glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .premium-glass-hover:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(0, 242, 254, 0.25);
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.1);
+        }
+
+        /* توهج أزرار النيون والمؤشرات */
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 8px rgba(0, 242, 254, 0.6);
+        }
+
+        /* تخصيص مظهر شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(2, 11, 20, 0.9);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 242, 254, 0.3);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 242, 254, 0.6);
+        }
+
+        /* حركات التلاشي السلسة للتبديل */
+        .fade-in-section {
+            animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- CONTAINER BACKGROUND: نظام الخلفية المزدوج (الصورة 1_2.png + رادار أمواج تفاعلي) -->
+    <div class="cinematic-bg-container">
+        <div class="cinematic-bg-image"></div>
+        <canvas id="bgCanvas"></canvas>
+    </div>
+
+    <!-- حاوية الإشعارات المدمجة (Toast Notifications) -->
+    <div id="toastContainer" class="fixed bottom-6 left-6 z-50 flex flex-col gap-3"></div>
+
+    <header class="w-full px-6 lg:px-16 py-6 flex items-center justify-between z-40 relative">
+        
+        <!-- الجهة اليمنى: لوجو الهيئة "1.png" - يتم إخفاؤه تلقائياً إذا فشل في التحميل لتفادي المربعات المشوهة -->
+        <div class="flex items-center gap-3">
+            <img src="1.png" alt="لوجو أمن الموانئ" class="h-16 lg:h-20 w-auto object-contain drop-shadow-[0_0_15px_rgba(0,242,254,0.4)]" onerror="this.style.display='none'">
+        </div>
+
+        <!-- الجهة اليسرى: شريط التنقل الزجاجي المنحني (Pill Navbar) متناسق وموزع في مساحة أوسع -->
+        <nav class="hidden md:flex items-center gap-2 px-6 py-2.5 rounded-full premium-glass">
+            <button class="nav-tab px-6 py-2 rounded-full text-base font-semibold text-white/70 hover:text-white transition-all duration-300" onclick="switchSection('home', this)" id="defaultTab">
+                الرئيسية
+            </button>
+            <button class="nav-tab px-6 py-2 rounded-full text-base font-semibold text-white/70 hover:text-white transition-all duration-300" onclick="switchSection('rules', this)">
+                القوانين والأنظمة
+            </button>
+            <button class="nav-tab px-6 py-2 rounded-full text-base font-semibold text-white/70 hover:text-white transition-all duration-300" onclick="switchSection('reports', this)">
+                بلاغات الميناء
+            </button>
+            <button class="nav-tab px-6 py-2 rounded-full text-base font-semibold text-white/70 hover:text-white transition-all duration-300" onclick="switchSection('ranks', this)">
+                الشارات والرتب
+            </button>
+        </nav>
+    </header>
+
+    <!-- الهيدر الخاص بالجوال (شريط سفلي مرن ومتكامل للتنقل بسهولة على الهواتف الذكية) -->
+    <div class="md:hidden fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 w-[92%] premium-glass rounded-2xl py-3.5 px-3 flex justify-around shadow-2xl">
+        <button class="mobile-tab flex flex-col items-center gap-1.5 text-xs text-white/50" onclick="switchSection('home', this)" id="mobileDefaultTab">
+            <i class="fa-solid fa-anchor text-xl"></i>
+            <span>الرئيسية</span>
+        </button>
+        <button class="mobile-tab flex flex-col items-center gap-1.5 text-xs text-white/50" onclick="switchSection('rules', this)">
+            <i class="fa-solid fa-gavel text-xl"></i>
+            <span>القوانين</span>
+        </button>
+        <button class="mobile-tab flex flex-col items-center gap-1.5 text-xs text-white/50" onclick="switchSection('reports', this)">
+            <i class="fa-solid fa-shield-halved text-xl"></i>
+            <span>البلاغات</span>
+        </button>
+        <button class="mobile-tab flex flex-col items-center gap-1.5 text-xs text-white/50" onclick="switchSection('ranks', this)">
+            <i class="fa-solid fa-award text-xl"></i>
+            <span>الرتب</span>
+        </button>
+    </div>
+
+    <main class="w-full px-6 lg:px-20 py-8 flex-grow flex items-center justify-center relative z-20">
+        
+        <!-- الواجهة الرئيسية: ممتدة لملء الشاشة بالكامل وبحجم أكبر -->
+        <div id="homeSection" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center fade-in-section max-w-[1700px]">
+            
+            <!-- العمود الأيمن: النصوص الترحيبية الضخمة والواضحة جداً -->
+            <div class="lg:col-span-7 flex flex-col items-start text-right">
+                
+                <!-- بادج الموسم الرابع / حالة الجهاز -->
+                <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full premium-glass mb-8">
+                    <span class="w-3 h-3 rounded-full bg-brandCyan neon-glow animate-ping"></span>
+                    <span class="text-sm font-bold text-brandCyan tracking-wider uppercase">الموسم الرابع • أمن الموانئ</span>
+                </div>
+
+                <!-- العنوان الرئيسي الضخم والراقي جداً -->
+                <h1 class="text-5xl lg:text-7xl font-black text-white leading-tight mb-8">
+                    احمي حدود <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-l from-brandCyan to-brandBlue">لوس سانتوس البحرية</span>
+                </h1>
+
+                <!-- النص والوصف التفصيلي الفاخر بحجم أكبر ووضوح ممتاز -->
+                <p class="text-lg lg:text-xl text-white/80 max-w-2xl leading-relaxed mb-10">
+                    الهيئة العامة لأمن الموانئ والمنشآت في سيرفر وناسة تايم MTA. نعمل على مدار الساعة لفرض السيطرة البحرية ومكافحة عمليات التهريب وضمان بيئة آمنة وواقعية على كافة السواحل الإقليمية.
+                </p>
+
+                <!-- الأزرار المضيئة الفخمة جداً -->
+                <div class="flex flex-wrap items-center gap-6">
+                    <!-- الزر الأبيض المضيء -->
+                    <button onclick="switchSection('reports')" class="px-10 py-4.5 bg-white text-darkNavy hover:bg-brandCyan hover:text-darkNavy font-black rounded-full text-lg transition-all duration-300 flex items-center gap-3 shadow-[0_4px_25px_rgba(255,255,255,0.2)] hover:shadow-[0_4px_30px_rgba(0,242,254,0.5)] transform hover:-translate-y-1">
+                        <i class="fa-solid fa-bullhorn text-xl"></i>
+                        <span>بث بلاغ عاجل</span>
+                    </button>
+                    <!-- الزر الشفاف المظلم الزجاجي -->
+                    <button onclick="switchSection('rules')" class="px-10 py-4.5 rounded-full border border-white/10 hover:border-brandCyan text-white text-lg font-bold hover:bg-white/5 transition-all duration-300 flex items-center gap-3 transform hover:-translate-y-1 premium-glass">
+                        <i class="fa-solid fa-scroll text-xl text-brandCyan"></i>
+                        <span>عرض اللائحة العسكرية</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- العمود الأيسر: لوحة معلومات واحصائيات الأمن الفاخرة بحجم موسّع -->
+            <div class="lg:col-span-5 w-full flex justify-center lg:justify-end">
+                <div class="w-full max-w-xl premium-glass p-10 rounded-3xl relative overflow-hidden shadow-2xl border border-white/10">
+                    <div class="absolute -right-16 -top-16 w-36 h-36 bg-brandCyan/10 rounded-full blur-3xl"></div>
+                    <div class="absolute -left-16 -bottom-16 w-36 h-36 bg-brandBlue/10 rounded-full blur-3xl"></div>
+                    
+                    <h3 class="text-xl font-black text-white mb-8 flex items-center gap-3 pb-4 border-b border-white/10">
+                        <i class="fa-solid fa-chart-line text-brandCyan"></i>
+                        <span>حالة العمليات البحرية اليومية</span>
+                    </h3>
+
+                    <div class="flex flex-col gap-6">
+                        <div class="flex items-center justify-between p-5 rounded-xl bg-white/[0.02] border border-white/5">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-lg">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-base font-bold text-white/90">حالة الأمن العام</h4>
+                                    <p class="text-xs text-white/50">كافة القطاعات البحرية</p>
+                                </div>
+                            </div>
+                            <span class="text-sm font-bold px-4 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">آمن ومستقر</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-5 rounded-xl bg-white/[0.02] border border-white/5">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-lg">
+                                    <i class="fa-solid fa-ship"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-base font-bold text-white/90">الدوريات النشطة</h4>
+                                    <p class="text-xs text-white/50">زوارق خفر السواحل</p>
+                                </div>
+                            </div>
+                            <span class="text-sm font-bold px-4 py-1.5 rounded-full bg-brandCyan/15 text-brandCyan border border-brandCyan/20">4 دوريات مفعّلة</span>
+                        </div>
+
+                        <div class="flex items-center justify-between p-5 rounded-xl bg-white/[0.02] border border-white/5">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 text-lg">
+                                    <i class="fa-solid fa-satellite-dish"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-base font-bold text-white/90">تردد غرف العمليات</h4>
+                                    <p class="text-xs text-white/50">الاتصال المباشر والردار</p>
+                                </div>
+                            </div>
+                            <span class="text-sm font-mono font-bold text-amber-400">tuneradio 50/</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="rulesSection" class="w-full hidden max-w-6xl mx-auto fade-in-section">
+            <div class="premium-glass p-8 lg:p-12 rounded-3xl border border-white/10 shadow-2xl">
+                <h2 class="text-3xl font-black text-white mb-8 flex items-center gap-3 pb-4 border-b border-white/10">
+                    <i class="fa-solid fa-book-shield text-brandCyan"></i>
+                    <span>قوانين ولوائح أمن الموانئ والمنشآت</span>
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-h-[65vh] overflow-y-auto pr-2">
+                    <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/5 premium-glass-hover transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-brandCyan font-black text-xl">01.</span>
+                            <h3 class="text-lg font-bold text-white">الاوامر العسكريه</h3>
+                        </div>
+                        <p class="text-sm text-white/70 leading-relaxed">
+                            يتم صدور اي اوامر عسكريه من اي رتب ضباط اعلي منك حسب التسلسل و عند عصيان الاوامر يتم اعطائك تحذير وظيفي (وارن ).
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/5 premium-glass-hover transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-brandCyan font-black text-xl">02.</span>
+                            <h3 class="text-lg font-bold text-white">تفتيش السيارات المشتبه بها</h3>
+                        </div>
+                        <p class="text-sm text-white/70 leading-relaxed">
+                            يجب تفتيش جميع السيارات للمواطنين لعدم وجود اي حالات تهريب ممنوعات او اسلحه ثقيله.
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/5 premium-glass-hover transition-all duration-300 md:col-span-2">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-brandCyan font-black text-xl">03.</span>
+                            <h3 class="text-lg font-bold text-white">استخدام الاسلحه الثقيله</h3>
+                        </div>
+                        <p class="text-sm text-white/70 leading-relaxed">
+                            يمنع منعا باتا استخدام الاسلحه الا فحاله الضروره القصوي للدفاع عن النفس او هروب المجرمين.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="reportsSection" class="w-full hidden max-w-4xl mx-auto fade-in-section">
+            <div class="premium-glass p-8 lg:p-12 rounded-3xl border border-white/10 shadow-2xl relative">
+                <div class="absolute -right-8 -top-8 w-24 h-24 bg-brandCyan/5 rounded-full blur-2xl"></div>
+                
+                <h2 class="text-3xl font-black text-white mb-4 flex items-center gap-3 pb-3 border-b border-white/10">
+                    <i class="fa-solid fa-satellite-dish text-brandCyan"></i>
+                    <span>إرسال إشارة بلاغ بحري عاجل</span>
+                </h2>
+                <p class="text-sm text-white/50 mb-8 leading-relaxed">
+                    سيتم تمرير هذا البلاغ لحظياً إلى نظام المراقبة المركزي وغرفة عمليات أمن الموانئ .
+                </p>
+
+                <form id="discordReportForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="form-group flex flex-col gap-2">
+                        <label class="text-sm font-bold text-white/80">الاسم الكامل داخل السيرفر ورقم الهوية (ID):</label>
+                        <input type="text" id="reporterName" required class="w-full px-4 py-3.5 bg-white/[0.03] border border-white/10 rounded-xl text-white text-sm focus:border-brandCyan focus:ring-1 focus:ring-brandCyan focus:outline-none transition-all duration-300" placeholder="مثال: Khaled_AlHarbi (ID: 15)">
+                    </div>
+
+                    <div class="form-group flex flex-col gap-2">
+                        <label class="text-sm font-bold text-white/80">تحديد نوع التهديد والرصد:</label>
+                        <select id="threatType" class="w-full px-4 py-3.5 bg-darkNavy border border-white/10 rounded-xl text-white text-sm focus:border-brandCyan focus:outline-none transition-all duration-300">
+                            <option value="اختراق بوابه الميناء الرئيسيه">اختراق بوابه الميناء الرئيسيه</option>
+                            <option value="تهريب ممنوعات / أسلحة ">تهريب ممنوعات / أسلحة </option>
+                            <option value="إطلاق ناري علي الجنود">إطلاق ناري علي الجنود</option>
+                            <option value="حمل كميه كبيره من الممنوعات / الاسلحه الثقيله">حمل كميه كبيره من الممنوعات / الاسلحه الثقيله</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group flex flex-col gap-2 md:col-span-2">
+                        <label class="text-sm font-bold text-white/80">تفاصيل الموقع ونوع الشخص المشتبه به:</label>
+                        <textarea id="reportDetails" rows="4" required class="w-full px-4 py-3.5 bg-white/[0.03] border border-white/10 rounded-xl text-white text-sm focus:border-brandCyan focus:ring-1 focus:ring-brandCyan focus:outline-none transition-all duration-300" placeholder="يرجى وصف ما تراه بدقة (مثال: يخت أسود مجهول يتجه نحو السواحل الغربية بسرعة عالية...)"></textarea>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <button type="submit" class="w-full py-4.5 bg-gradient-to-l from-brandCyan to-brandBlue hover:brightness-110 text-darkNavy font-black text-lg rounded-xl transition-all duration-300 flex items-center justify-center gap-3 mt-4 shadow-lg hover:shadow-[0_0_25px_rgba(0,242,254,0.3)]">
+                            <i class="fa-solid fa-radio text-xl"></i>
+                            <span>بث الاشاره الي غرفه العمليات</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="ranksSection" class="w-full hidden max-w-7xl mx-auto fade-in-section">
+            <div class="premium-glass p-8 lg:p-12 rounded-3xl border border-white/10 shadow-2xl">
+                <h2 class="text-3xl font-black text-white mb-4 flex items-center gap-3 pb-3 border-b border-white/10">
+                    <i class="fa-solid fa-ranking-star text-brandCyan"></i>
+                    <span>الهيكل التنظيمي والشارات العسكرية لأمن الموانئ</span>
+                </h2>
+                <p class="text-sm text-white/50 mb-8 leading-relaxed">
+                    قائمة وسلّم الرتب والترقيات المعتمد رسمياً في جهاز أمن موانئ لوس سانتوس بـ وناسة تايم.
+                </p>
+
+                <!-- شبكة الرتب المرنة والجميلة جداً وممتدة في مساحة أكبر -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-h-[60vh] overflow-y-auto pr-2">
+                    
+                    <!-- رتبة 1 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">مستجد أمن الموانئ</h4>
+                            <p class="text-xs font-mono text-white/40">Port Police Cadet</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 2 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">شرطي موانئ I</h4>
+                            <p class="text-xs font-mono text-white/40">Port Police Officer I</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 3 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">شرطي موانئ II</h4>
+                            <p class="text-xs font-mono text-white/40">Port Police Officer II</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 4 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">شرطي موانئ III</h4>
+                            <p class="text-xs font-mono text-white/40">Port Police Officer III</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 5 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-star-of-life"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">شرطي موانئ أول</h4>
+                            <p class="text-xs font-mono text-white/40">Senior Of Port Police</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 6 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">عريف</h4>
+                            <p class="text-xs font-mono text-white/40">Corporal</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 7 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-angles-down"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">رقيب</h4>
+                            <p class="text-xs font-mono text-white/40">Sergeant</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 8 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-id-card-clip"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">رقيب أول</h4>
+                            <p class="text-xs font-mono text-white/40">First Sergeant</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 9 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-shield"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">رقيب فصيل</h4>
+                            <p class="text-xs font-mono text-white/40">Staff Sergeant</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 10 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">ملازم موانئ I</h4>
+                            <p class="text-xs font-mono text-white/40">Lieutenant I</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 11 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star" style="font-size:0.9rem; margin-right:1px;"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">ملازم موانئ II</h4>
+                            <p class="text-xs font-mono text-white/40">Lieutenant II</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 12 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">نقيب</h4>
+                            <p class="text-xs font-mono text-white/40">Captian</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 13 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-gem"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">رائد</h4>
+                            <p class="text-xs font-mono text-white/40">Major</p>
+                        </div>
+                    </div>
+
+                    <!-- رتبة 14 -->
+                    <div class="p-5 rounded-xl bg-white/[0.01] border border-white/5 flex items-center gap-4 premium-glass-hover transition-all duration-300 relative overflow-hidden">
+                        <div class="w-14 h-14 rounded-lg bg-brandCyan/10 flex items-center justify-center text-brandCyan text-xl border border-brandCyan/20">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-black text-white">عقيد</h4>
+                            <p class="text-xs font-mono text-white/40">Colonel</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /* -------------------------------------------------------------
+           1. نظام رادار وأمواج البحر التفاعلية عبر الـ Canvas
+           ------------------------------------------------------------- */
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // تعديل أبعاد الكانفاس لتلائم حجم الشاشة فورياً
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // إعداد متغيرات الرادار والأمواج
+        let radarAngle = 0;
+        let waveOffset = 0;
+        const particles = [];
+
+        // توليد جزيئات طاقة صاعدة خفيفة محاكاةً لبخار البحر والرادار
+        for (let i = 0; i < 40; i++) {
+            particles.push({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                size: Math.random() * 2 + 1,
+                speedY: -(Math.random() * 0.4 + 0.1),
+                opacity: Math.random() * 0.5 + 0.2
+            });
+        }
+
+        // حلقة الرسم والتحريك المستمرة بالـ Canvas
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // أ) تحريك الجزيئات الرقمية الطائرة
+            particles.forEach(p => {
+                p.y += p.speedY;
+                if (p.y < 0) {
+                    p.y = canvas.height;
+                    p.x = Math.random() * canvas.width;
+                }
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 242, 254, ${p.opacity})`;
+                ctx.fill();
+            });
+
+            // ب) رسم أمواج رقمية هادئة بالأسفل بلون نيون مميز
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height);
+            for (let x = 0; x <= canvas.width; x += 10) {
+                // دالة جيبية لعمل تموج حركي ممتاز
+                const y = canvas.height - 30 + Math.sin(x * 0.005 + waveOffset) * 15;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(0, 114, 255, 0.05)';
+            ctx.fill();
+
+            // موجة ثانية متداخلة بلون مختلف
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height);
+            for (let x = 0; x <= canvas.width; x += 10) {
+                const y = canvas.height - 25 + Math.sin(x * 0.008 + waveOffset * 1.5) * 10;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(0, 242, 254, 0.04)';
+            ctx.fill();
+
+            waveOffset += 0.02;
+
+            // جـ) رادار كشف السفن الدائري الفخم بالزاوية العلوية اليمنى
+            const radarX = canvas.width - 150;
+            const radarY = 150;
+            const radarRadius = 100;
+
+            // رسم الدوائر الأساسية للرادار
+            ctx.strokeStyle = 'rgba(0, 242, 254, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(radarX, radarY, radarRadius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(radarX, radarY, radarRadius * 0.6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(radarX, radarY, radarRadius * 0.3, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // رسم خطوط المحاور
+            ctx.beginPath();
+            ctx.moveTo(radarX - radarRadius, radarY);
+            ctx.lineTo(radarX + radarRadius, radarY);
+            ctx.moveTo(radarX, radarY - radarRadius);
+            ctx.lineTo(radarX, radarY + radarRadius);
+            ctx.stroke();
+
+            // رسم خط المسح الدوار للرادار (Sweeper)
+            ctx.save();
+            ctx.translate(radarX, radarY);
+            ctx.rotate(radarAngle);
+            
+            // تدرج لوني لخط المسح الدائري
+            const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radarRadius);
+            gradient.addColorStop(0, 'rgba(0, 242, 254, 0.2)');
+            gradient.addColorStop(1, 'rgba(0, 242, 254, 0)');
+            
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, radarRadius, 0, Math.PI / 4);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(radarRadius, 0);
+            ctx.strokeStyle = 'rgba(0, 242, 254, 0.4)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+
+            radarAngle += 0.01;
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        // تشغيل التحريك فور تحميل الصفحة بالكامل
+        window.onload = function() {
+            animateCanvas();
+            // تشغيل التبويب الافتراضي تلقائياً
+            switchSection('home', document.getElementById('defaultTab'));
+        }
+
+        /* -------------------------------------------------------------
+           2. دالة مخصصة لإنشاء إشعارات منبثقة مميزة ومضيئة (Toast)
+           ------------------------------------------------------------- */
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            // تخصيص المظهر بناءً على النوع
+            const bgClass = type === 'success' ? 'border-emerald-500/30 bg-emerald-950/80' : 'border-rose-500/30 bg-rose-950/80';
+            const icon = type === 'success' 
+                ? '<i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>' 
+                : '<i class="fa-solid fa-circle-exclamation text-rose-400 text-lg"></i>';
+
+            toast.className = `flex items-center gap-3 px-5 py-4 rounded-xl border backdrop-blur-md shadow-2xl transition-all duration-500 transform translate-y-2 opacity-0 ${bgClass}`;
+            toast.style.minWidth = '280px';
+            toast.innerHTML = `
+                ${icon}
+                <span class="text-sm font-semibold text-white">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // تشغيل حركة الظهور
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            // الاختفاء التلقائي بعد 4 ثوانٍ
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 500);
+            }, 4000);
+        }
+
+        /* -------------------------------------------------------------
+           3. دالة التنقل الفوري اللحظي بين التبويبات والمحاكاة الاحترافية
+           ------------------------------------------------------------- */
+        function switchSection(sectionId, element = null) {
+            // قائمة الهويات لجميع النوافذ
+            const sections = ['homeSection', 'rulesSection', 'reportsSection', 'ranksSection'];
+            
+            sections.forEach(id => {
+                const sec = document.getElementById(id);
+                if (id === sectionId + 'Section') {
+                    sec.classList.remove('hidden');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+
+            // تحديث نشاط الأزرار في الهيدر العلوي
+            const buttons = document.querySelectorAll('.nav-tab');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-white/10', 'text-white', 'neon-text');
+                btn.classList.add('text-white/70');
+            });
+
+            if (element && element.classList.contains('nav-tab')) {
+                element.classList.add('bg-white/10', 'text-white', 'neon-text');
+                element.classList.remove('text-white/70');
+            } else if (!element) {
+                // إذا تم استدعاء التنقل من زر داخلي بالصفحة
+                const matchingTab = Array.from(buttons).find(b => b.getAttribute('onclick').includes(sectionId));
+                if (matchingTab) {
+                    matchingTab.classList.add('bg-white/10', 'text-white', 'neon-text');
+                    matchingTab.classList.remove('text-white/70');
+                }
+            }
+
+            // تحديث نشاط أزرار الجوال السفلي
+            const mobileButtons = document.querySelectorAll('.mobile-tab');
+            mobileButtons.forEach(btn => {
+                btn.classList.remove('text-brandCyan');
+                btn.classList.add('text-white/50');
+            });
+
+            const matchingMobileTab = Array.from(mobileButtons).find(b => b.getAttribute('onclick').includes(sectionId));
+            if (matchingMobileTab) {
+                matchingMobileTab.classList.add('text-brandCyan');
+                matchingMobileTab.classList.remove('text-white/50');
+            }
+        }
+
+        /* -------------------------------------------------------------
+           4. نظام إرسال البلاغ مباشرة لسيرفر ديسكورد عبر الويب هوك الخاص بك
+           ------------------------------------------------------------- */
+        document.getElementById('discordReportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // رابط الويب هوك المدمج مباشرة بالمنظومة
+            const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1520575011927097596/21tmnLMjVHK5gFCfZGuLWyvviIxi9WIIWx2C8OsFbGVR1Tyd6HwMZBmqBa-dztPIMiOO";
+
+            const reporterName = document.getElementById('reporterName').value;
+            const threatType = document.getElementById('threatType').value;
+            const details = document.getElementById('reportDetails').value;
+
+            // تجهيز البيانات بشكل Embed فخم ومتناسق مع خادم الديسكورد
+            const payload = {
+                username: "منظومة المراقبة البحرية",
+                avatar_url: "https://i.imgur.com/u5v0A5p.png", 
+                content: "@here", // تم إضافة المنشن هنا ليقوم الويب هوك بتنبيه الجميع في القناة فوراً
+                embeds: [{
+                    title: "🚨 بلاغ أمني عاجل وارد من البوابة الإلكترونية",
+                    color: 16711680, // اللون الأحمر للعمليات العاجلة
+                    fields: [
+                        { name: "👤 اسم المبلّغ / الأيدي", value: `**${reporterName}**`, inline: true },
+                        { name: "⚠️ نوع التهديد والرصد", value: `\`${threatType}\``, inline: true },
+                        { name: "📝 تفاصيل وموقع التهديد بالتحديد", value: details }
+                    ],
+                    footer: { text: "البوابة الرقمية لأمن الموانئ - عالم وناسة" },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+
+            // إرسال البيانات فوراً للديسكورد
+            fetch(DISCORD_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                if (response.ok) {
+                    showNotification("تم ارسال الاشاره و البلاغ لغرفه العمليات بنجاح.", "success");
+                    document.getElementById('discordReportForm').reset();
+                    // العودة للرئيسية بعد البلاغ بنجاح
+                    setTimeout(() => {
+                        switchSection('home');
+                    }, 1000);
+                } else {
+                    showNotification("حدث خطأ أثناء إرسال البلاغ . تأكد من إعدادات القناة.", "error");
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification("فشل الاتصال بخوادم ديسكورد لإرسال البلاغ.", "error");
+            });
+        });
+    </script>
+</body>
+</html>
